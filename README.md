@@ -1,67 +1,84 @@
-# CSI Remote ID Reset Toolkit
+# CSI Post-Clone & Master Golden Image Toolkit
 
-Clean IT-admin scripts by **Cyber Space Infocom** to resolve **duplicate remote support IDs** after cloning Windows or Linux disk images — without formatting the PC.
+All-in-One interactive IT-admin setup package by **Cyber Space Infocom** for **Windows** and **Linux** PCs.
 
-All scripts use **official vendor configuration & service resets**, automatically back up replaced config files before clearing them, and **never** spoof MAC addresses or hardware IDs.
+Designed for two real-world cloning workflows:
+1. **Post-Clone Fix (Cloned PC):** Fix duplicate remote desktop & OS IDs on already-cloned machines — **without formatting the PC**.
+2. **Master Golden Image Prep (Pre-Clone):** Generalize a master Windows or Linux PC right before capturing a disk image (Acronis / Macrium / Clonezilla / dd) so every cloned machine boots with 100% unique IDs automatically.
 
-## Supported Platforms & Clients
-
-| Platform | Files | Supported Clients |
-| :--- | :--- | :--- |
-| **Windows** | `Reset-Remote-IDs-Windows.bat` + `reset-remote-ids-windows.ps1` | AnyDesk, RustDesk, UltraViewer, TeamViewer |
-| **Linux** | `reset-remote-ids-linux.sh` | AnyDesk, RustDesk, TeamViewer + `/etc/machine-id` |
+All resets use **official vendor methods**, create automatic timestamped backups before modifying configs, and **never** spoof MAC addresses or hardware IDs.
 
 ---
 
-## Usage
+## Package Structure
 
-### Windows (Interactive Menu)
-1. Download `Reset-Remote-IDs-Windows.bat` and `reset-remote-ids-windows.ps1` into the same folder on the cloned Windows PC.
-2. Double-click **`Reset-Remote-IDs-Windows.bat`** (automatically requests Administrator privileges).
-3. Choose an individual client (`1`–`4`) or **`5` (ALL Installed)**.
-
-### Windows (Unattended / CLI Flags)
-```powershell
-# Reset all installed remote clients without prompts
-.\Reset-Remote-IDs-Windows.bat -All
-
-# Reset specific clients only
-.\Reset-Remote-IDs-Windows.bat -AnyDesk -RustDesk
-
-# Reset all and assign a unique Computer Name
-.\Reset-Remote-IDs-Windows.bat -All -NewComputerName "OFFICE-PC-02"
+```text
+csi-remote-id-reset/
+├── windows/
+│   ├── CSI-PostClone-Setup.bat       # Double-click launcher (auto-UAC -> Native Windows GUI)
+│   └── CSI-PostClone-Toolkit.ps1     # Full interactive GUI (Post-Clone, Golden Image Prep & Audit)
+├── linux/
+│   └── csi-postclone-linux.sh        # Interactive Terminal TUI (whiptail checkboxes + fallback menu)
+├── Reset-Remote-IDs-Windows.bat      # Quick CLI / unattended wrapper (Windows)
+├── reset-remote-ids-windows.ps1      # CLI / menu script (Windows)
+└── reset-remote-ids-linux.sh         # CLI / unattended script (Linux)
 ```
-Backups are stored in `C:\ProgramData\RemoteIDReset-Backups\<timestamp>\`.
 
 ---
 
-### Linux (Interactive Menu)
+## 1. Windows — Interactive GUI Setup (Zero Command Line Needed)
+
+1. Download the repo (**Code → Download ZIP**) and extract it.
+2. Open the **`windows`** folder and double-click **`CSI-PostClone-Setup.bat`**.
+3. Click **Yes** on the Administrator prompt — the **CSI Post-Clone & Master Golden Image Toolkit** window opens automatically.
+
+### What You Can Select in the Windows GUI:
+- **Tab 1 — Post-Clone Fix (Cloned PC):**
+  - **Remote Support IDs:** AnyDesk (`service.conf`, keeps favorites), RustDesk (`RustDesk.toml`, keeps relay config), UltraViewer, TeamViewer
+  - **Windows System & Network:** WSUS / Windows Update Client ID (`SusClientId`), Tailscale / ZeroTier VPN identity, DHCP IP & DNS refresh, optional Credential Manager cleanup
+  - **Rename Computer:** Type a new unique hostname with optional auto-restart
+  - **System Audit Button:** Instantly view current Computer Name, IPv4, MachineGuid, WSUS ID, AnyDesk ID, RustDesk ID, UltraViewer & TeamViewer status
+- **Tab 2 — Master Golden Image Prep (Pre-Clone):**
+  - Stops & clears all remote support IDs, WSUS ID, VPN identities, saved credentials, and Windows temp/update caches
+  - Optional 1-click launch of official **Microsoft Sysprep (`/generalize /oobe /shutdown`)** before capturing the master image
+
+Backups are saved automatically in `C:\ProgramData\CSI-PostClone-Backups\<timestamp>\`.
+
+---
+
+## 2. Linux — Interactive Terminal Setup (Checkbox Menu)
+
+Run in Terminal on any Ubuntu / Linux Mint / Debian / Fedora / Arch machine:
 ```bash
-chmod +x reset-remote-ids-linux.sh
-sudo ./reset-remote-ids-linux.sh
+chmod +x linux/csi-postclone-linux.sh
+sudo ./linux/csi-postclone-linux.sh
 ```
 
-### Linux (Unattended / CLI Flags)
+Or run directly from GitHub on any cloned Linux PC:
 ```bash
-# Reset all installed clients + /etc/machine-id
-sudo ./reset-remote-ids-linux.sh --all
-
-# Reset specific clients only
-sudo ./reset-remote-ids-linux.sh --anydesk --rustdesk
-
-# Quick download & run directly from GitHub
-curl -fsSL https://raw.githubusercontent.com/cyberspaceinfocom/csi-remote-id-reset/main/reset-remote-ids-linux.sh -o /tmp/reset-remote-ids.sh && sudo bash /tmp/reset-remote-ids.sh --all
+curl -fsSL https://raw.githubusercontent.com/cyberspaceinfocom/csi-remote-id-reset/main/linux/csi-postclone-linux.sh -o /tmp/csi-postclone.sh && sudo bash /tmp/csi-postclone.sh
 ```
-Backups are stored in `/var/backups/remote-id-reset/<timestamp>/`.
+
+### Interactive Modes in Linux Setup:
+1. **Post-Clone Fix (Interactive Checklist — toggle with Space, run with Enter):**
+   - Reset `/etc/machine-id` & D-Bus ID *(fixes duplicate DHCP IP addresses!)*
+   - Change Hostname (`/etc/hostname` & `/etc/hosts`)
+   - Reset **AnyDesk** ID *(preserves `user.conf`)*
+   - Reset **RustDesk** ID *(preserves `RustDesk2.toml` & `peers.toml`)*
+   - Reset **TeamViewer** cloned config
+   - Regenerate **SSH Server Host Keys** (`/etc/ssh/ssh_host_*`)
+   - Reset **Tailscale / ZeroTier** VPN identities
+   - Unlock **MAC-bound NetworkManager profiles**
+   - Refresh **DHCP / Network**
+2. **Master Golden Image Prep (Pre-Clone):**
+   - Cleans all remote IDs, VPN identities, SSH host keys, MAC locks, truncates `/etc/machine-id` (auto-regenerates fresh on next boot), cleans `apt` & `/tmp`, and offers **Power Off** for disk imaging.
+3. **System Identity Audit (Read-Only):**
+   - Shows Hostname, `machine-id`, IP addresses, AnyDesk ID, RustDesk ID, TeamViewer status, and SSH key count.
+
+Backups are saved automatically in `/var/backups/csi-postclone/<timestamp>/`.
 
 ---
 
-## What Gets Preserved vs Reset
-- **AnyDesk:** Resets `service.conf` only — preserves `user.conf` (favorites & UI settings).
-- **RustDesk:** Resets `RustDesk.toml` only — preserves `RustDesk2.toml` (custom relay/ID server settings) and `peers.toml`.
-- **UltraViewer (Windows):** Clears cached ID/config data and optionally helps assign a unique PC hostname.
-- **TeamViewer:** Clears cached `ClientID` / `global.conf` config data cleanly.
-
-## Golden Image Best Practices (Prevent Duplicate IDs on Future Clones)
-- **Windows:** Install remote support clients *after* deployment, or run `C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown` before capturing the master image.
-- **Linux:** Clear `/etc/machine-id` (`sudo truncate -s 0 /etc/machine-id`) and remove `/etc/anydesk/service.conf`, `RustDesk.toml`, and `/etc/teamviewer/global.conf` right before capturing the image.
+## Quick Unattended CLI Mode (Optional for Automation / RMM)
+- **Windows:** `.\Reset-Remote-IDs-Windows.bat -All -NewComputerName "OFFICE-PC-02"`
+- **Linux:** `sudo ./reset-remote-ids-linux.sh --all`
