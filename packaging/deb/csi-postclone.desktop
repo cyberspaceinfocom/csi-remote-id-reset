@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CSI Post-Clone Toolkit
+GenericName=Post-Clone & Golden Image Utility
+Comment=Reset duplicate remote support & system IDs or prepare a Master Golden Image
+Exec=x-terminal-emulator -e bash -c "sudo /usr/bin/csi-postclone; echo; read -rp 'Press Enter to close...'"
+Icon=csi-postclone
+Terminal=false
+Categories=System;Settings;Utility;
+Keywords=anydesk;rustdesk;teamviewer;clone;machine-id;sysadmin;csi;
