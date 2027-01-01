@@ -8,14 +8,35 @@
     Resets duplicated client IDs on cloned Windows PCs using each vendor's
     official configuration/service reset method (no MAC or hardware spoofing).
     Automatically backs up replaced configuration files before clearing them.
+
+.EXAMPLE
+    .\reset-remote-ids-windows.ps1
+    Launches interactive menu.
+
+.EXAMPLE
+    .\reset-remote-ids-windows.ps1 -All
+    Non-interactive reset for all installed clients.
+
+.EXAMPLE
+    .\reset-remote-ids-windows.ps1 -AnyDesk -RustDesk
+    Non-interactive reset for AnyDesk and RustDesk only.
 #>
+
+[CmdletBinding()]
+param(
+    [switch]$AnyDesk,
+    [switch]$RustDesk,
+    [switch]$UltraViewer,
+    [switch]$TeamViewer,
+    [switch]$All,
+    [string]$NewComputerName
+)
 
 $ErrorActionPreference = 'SilentlyContinue'
 $Timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $BackupRoot = Join-Path $env:ProgramData "RemoteIDReset-Backups\$Timestamp"
 
 function Write-Header {
-    Clear-Host
     Write-Host "==============================================================" -ForegroundColor Cyan
     Write-Host "   Post-Clone Remote Support ID Reset Tool (Windows)" -ForegroundColor Cyan
     Write-Host "   AnyDesk | RustDesk | UltraViewer | TeamViewer" -ForegroundColor DarkCyan
@@ -131,7 +152,6 @@ function Reset-RustDesk {
     $removed = $false
     foreach ($p in $tomlPaths) {
         if (Backup-And-RemoveFile $p "RustDesk") {
-            # Write clean reset file so RustDesk immediately regenerates a unique ID
             $dir = Split-Path $p -Parent
             if (Test-Path $dir) {
                 @(
@@ -175,7 +195,6 @@ function Reset-UltraViewer {
 
     Stop-ServiceSafe -ServiceNames @('UltraViewerService') -ProcessNames @('UltraViewer_Desktop', 'UltraViewer_Service')
 
-    # Back up and remove cached UltraViewer config files
     $uvDirs = @(
         "$env:ProgramData\UltraViewer",
         "$env:AppData\UltraViewer"
@@ -194,7 +213,6 @@ function Reset-UltraViewer {
         }
     }
 
-    # Clear cached UltraViewer ID keys from registry (backup first)
     $regPaths = @(
         'HKLM:\SOFTWARE\WOW6432Node\UltraViewer',
         'HKLM:\SOFTWARE\UltraViewer',
@@ -226,7 +244,6 @@ function Reset-TeamViewer {
     Stop-ServiceSafe -ServiceNames @('TeamViewer') -ProcessNames @('TeamViewer', 'TeamViewer_Service', 'TeamViewer_Desktop')
 
     # Official post-clone cleanup: clear cached ClientID registry values & local app data
-    # (Does NOT spoof MAC address or hardware identifiers)
     $tvRegPaths = @(
         'HKLM:\SOFTWARE\WOW6432Node\TeamViewer',
         'HKLM:\SOFTWARE\TeamViewer',
@@ -272,31 +289,50 @@ function Prompt-RenamePC {
     }
 }
 
-Write-Header
-Write-Host "Select what to reset:"
-Write-Host "  [1] AnyDesk"
-Write-Host "  [2] RustDesk"
-Write-Host "  [3] UltraViewer"
-Write-Host "  [4] TeamViewer"
-Write-Host "  [5] ALL Installed (AnyDesk + RustDesk + UltraViewer + TeamViewer)"
-Write-Host "  [0] Exit"
-Write-Host ""
-$choice = Read-Host "Enter choice (0-5)"
+$hasCliFlags = $AnyDesk -or $RustDesk -or $UltraViewer -or $TeamViewer -or $All -or (-not [string]::IsNullOrWhiteSpace($NewComputerName))
 
-switch ($choice) {
-    '1' { Reset-AnyDesk }
-    '2' { Reset-RustDesk }
-    '3' { Reset-UltraViewer; Prompt-RenamePC }
-    '4' { Reset-TeamViewer }
-    '5' {
-        Reset-AnyDesk
-        Reset-RustDesk
-        Reset-UltraViewer
-        Reset-TeamViewer
-        Prompt-RenamePC
+if ($hasCliFlags) {
+    Write-Header
+    if ($All -or $AnyDesk)     { Reset-AnyDesk }
+    if ($All -or $RustDesk)    { Reset-RustDesk }
+    if ($All -or $UltraViewer) { Reset-UltraViewer }
+    if ($All -or $TeamViewer)  { Reset-TeamViewer }
+    if (-not [string]::IsNullOrWhiteSpace($NewComputerName)) {
+        if ($NewComputerName.Length -le 15) {
+            Rename-Computer -NewName $NewComputerName -Force
+            Write-Host "`n  [OK] Computer renamed to '$NewComputerName'. Please restart Windows to apply." -ForegroundColor Green
+        } else {
+            Write-Host "`n  [!] Computer name '$NewComputerName' exceeds 15 characters; skipped." -ForegroundColor Red
+        }
     }
-    '0' { exit 0 }
-    default { Write-Host "Invalid choice." -ForegroundColor Red }
+} else {
+    Clear-Host
+    Write-Header
+    Write-Host "Select what to reset:"
+    Write-Host "  [1] AnyDesk"
+    Write-Host "  [2] RustDesk"
+    Write-Host "  [3] UltraViewer"
+    Write-Host "  [4] TeamViewer"
+    Write-Host "  [5] ALL Installed (AnyDesk + RustDesk + UltraViewer + TeamViewer)"
+    Write-Host "  [0] Exit"
+    Write-Host ""
+    $choice = Read-Host "Enter choice (0-5)"
+
+    switch ($choice) {
+        '1' { Reset-AnyDesk }
+        '2' { Reset-RustDesk }
+        '3' { Reset-UltraViewer; Prompt-RenamePC }
+        '4' { Reset-TeamViewer }
+        '5' {
+            Reset-AnyDesk
+            Reset-RustDesk
+            Reset-UltraViewer
+            Reset-TeamViewer
+            Prompt-RenamePC
+        }
+        '0' { exit 0 }
+        default { Write-Host "Invalid choice." -ForegroundColor Red }
+    }
 }
 
 Write-Host "`nFinished! Backups (if any) saved in: $BackupRoot" -ForegroundColor Cyan
