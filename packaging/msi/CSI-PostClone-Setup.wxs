@@ -1,0 +1,44 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="CSI Post-Clone &amp; Golden Image Toolkit"
+           Manufacturer="Cyber Space Infocom"
+           Version="1.0.0.0"
+           UpgradeCode="7B2C8E41-5D39-4E8A-9F2C-1A4D6B8E9C10"
+           Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of CSI Post-Clone Toolkit is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CompanyFolder" Name="Cyber Space Infocom">
+        <Directory Id="INSTALLFOLDER" Name="CSI Post-Clone Toolkit" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Cyber Space Infocom" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="3F91C2A4-8E7B-4C61-B912-2A7F6E5D4C3B">
+        <File Id="AppExe" Source="..\..\dist\CSI-PostClone-Toolkit-1.0.0.exe" KeyPath="yes" />
+        <Shortcut Id="StartMenuShortcut"
+                  Directory="ApplicationProgramsFolder"
+                  Name="CSI Post-Clone Toolkit"
+                  Description="Post-Clone &amp; Master Golden Image Utility"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Advertise="yes" />
+        <Shortcut Id="DesktopShortcut"
+                  Directory="DesktopFolder"
+                  Name="CSI Post-Clone Toolkit"
+                  Description="Post-Clone &amp; Master Golden Image Utility"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Advertise="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature" Title="CSI Post-Clone Toolkit" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+  </Package>
+</Wix>
