@@ -1,84 +1,44 @@
 # CSI Post-Clone & Master Golden Image Toolkit
 
-All-in-One interactive IT-admin setup package by **Cyber Space Infocom** for **Windows** and **Linux** PCs.
+All-in-One installable IT-admin application suite by **Cyber Space Infocom** for **Windows** (`.exe` / `.msi`) and **Linux** (`.deb` / `.rpm`).
 
-Designed for two real-world cloning workflows:
-1. **Post-Clone Fix (Cloned PC):** Fix duplicate remote desktop & OS IDs on already-cloned machines — **without formatting the PC**.
-2. **Master Golden Image Prep (Pre-Clone):** Generalize a master Windows or Linux PC right before capturing a disk image (Acronis / Macrium / Clonezilla / dd) so every cloned machine boots with 100% unique IDs automatically.
+Built for two real-world cloning workflows:
+1. **Post-Clone Fix (Cloned PC):** Fix duplicate remote desktop & system IDs on cloned PCs — **without formatting**.
+2. **Master Golden Image Prep (Pre-Clone):** Generalize a master Windows or Linux PC before capturing a disk image (Acronis / Macrium / Clonezilla / dd) so every cloned PC boots with 100% unique IDs automatically.
 
 All resets use **official vendor methods**, create automatic timestamped backups before modifying configs, and **never** spoof MAC addresses or hardware IDs.
 
 ---
 
-## Package Structure
+## Download Installers (GitHub Releases)
 
-```text
-csi-remote-id-reset/
-├── windows/
-│   ├── CSI-PostClone-Setup.bat       # Double-click launcher (auto-UAC -> Native Windows GUI)
-│   └── CSI-PostClone-Toolkit.ps1     # Full interactive GUI (Post-Clone, Golden Image Prep & Audit)
-├── linux/
-│   └── csi-postclone-linux.sh        # Interactive Terminal TUI (whiptail checkboxes + fallback menu)
-├── Reset-Remote-IDs-Windows.bat      # Quick CLI / unattended wrapper (Windows)
-├── reset-remote-ids-windows.ps1      # CLI / menu script (Windows)
-└── reset-remote-ids-linux.sh         # CLI / unattended script (Linux)
-```
+Grab the latest pre-built packages from **[Releases](https://github.com/cyberspaceinfocom/csi-remote-id-reset/releases)**:
+
+| Platform | Package Format | How to Install / Run |
+| :--- | :--- | :--- |
+| **Debian / Ubuntu / Linux Mint** | `.deb` (`csi-postclone-toolkit_1.0.0_all.deb`) | `sudo apt install ./csi-postclone-toolkit_1.0.0_all.deb` → Launch from **Start Menu → CSI Post-Clone Toolkit** or run `sudo csi-postclone` |
+| **Fedora / RHEL / Rocky / CentOS** | `.rpm` (`packaging/rpm/build-rpm.sh`) | `sudo dnf install ./csi-postclone-toolkit-1.0.0-1.noarch.rpm` → Run `sudo csi-postclone` |
+| **Windows 10 / 11 (Standalone App)** | `.exe` (`windows/Build-Windows-EXE.bat`) | Double-click `CSI-PostClone-Toolkit-1.0.0.exe` (auto-UAC Admin shield, native GUI — no console window) |
+| **Windows 10 / 11 (Enterprise MSI)** | `.msi` (`packaging/msi/CSI-PostClone-Setup.wxs`) | Installs to `Program Files\Cyber Space Infocom\CSI Post-Clone Toolkit` with Start Menu & Desktop shortcuts |
 
 ---
 
-## 1. Windows — Interactive GUI Setup (Zero Command Line Needed)
+## What Each App Includes
 
-1. Download the repo (**Code → Download ZIP**) and extract it.
-2. Open the **`windows`** folder and double-click **`CSI-PostClone-Setup.bat`**.
-3. Click **Yes** on the Administrator prompt — the **CSI Post-Clone & Master Golden Image Toolkit** window opens automatically.
+### Windows Native GUI App (`CSI-PostClone-Toolkit`)
+- **Tab 1 — Post-Clone Fix:** Checkboxes for **AnyDesk**, **RustDesk**, **UltraViewer**, **TeamViewer**, **WSUS Update ID (`SusClientId`)**, **Tailscale / ZeroTier VPN**, **DHCP & DNS Refresh**, optional **Saved Credentials**, **Computer Rename**, and **System Identity Audit** with live console log.
+- **Tab 2 — Master Golden Image Prep:** Stops & cleans all remote/system IDs + temp caches and offers 1-click official **Microsoft Sysprep (`/generalize /oobe /shutdown`)**.
+- **Build standalone `.exe` locally on any Windows 10/11 PC in 2 seconds** (zero Visual Studio needed — uses built-in `.NET Framework csc.exe`):
+  Double-click **`windows\Build-Windows-EXE.bat`** → outputs `dist\CSI-PostClone-Toolkit-1.0.0.exe`.
 
-### What You Can Select in the Windows GUI:
-- **Tab 1 — Post-Clone Fix (Cloned PC):**
-  - **Remote Support IDs:** AnyDesk (`service.conf`, keeps favorites), RustDesk (`RustDesk.toml`, keeps relay config), UltraViewer, TeamViewer
-  - **Windows System & Network:** WSUS / Windows Update Client ID (`SusClientId`), Tailscale / ZeroTier VPN identity, DHCP IP & DNS refresh, optional Credential Manager cleanup
-  - **Rename Computer:** Type a new unique hostname with optional auto-restart
-  - **System Audit Button:** Instantly view current Computer Name, IPv4, MachineGuid, WSUS ID, AnyDesk ID, RustDesk ID, UltraViewer & TeamViewer status
-- **Tab 2 — Master Golden Image Prep (Pre-Clone):**
-  - Stops & clears all remote support IDs, WSUS ID, VPN identities, saved credentials, and Windows temp/update caches
-  - Optional 1-click launch of official **Microsoft Sysprep (`/generalize /oobe /shutdown`)** before capturing the master image
-
-Backups are saved automatically in `C:\ProgramData\CSI-PostClone-Backups\<timestamp>\`.
+### Linux App (`.deb` / `.rpm` — Start Menu Icon + Interactive Terminal TUI)
+- Installs `/usr/bin/csi-postclone`, a Start Menu launcher (**CSI Post-Clone Toolkit**), and a custom SVG icon.
+- **3 Interactive Modes:**
+  1. **Post-Clone Fix (Checkbox Checklist):** `/etc/machine-id` (fixes duplicate DHCP IP!), Hostname, **AnyDesk**, **RustDesk**, **TeamViewer**, **SSH Host Keys**, **Tailscale/ZeroTier VPN**, **MAC-locked NetworkManager profiles**, and **DHCP Refresh**.
+  2. **Master Golden Image Prep:** Generalizes all IDs, SSH keys, MAC locks, truncates `/etc/machine-id`, cleans `apt` & `/tmp`, and offers **Power Off** for disk cloning.
+  3. **System Identity Audit:** Read-only check of Hostname, `machine-id`, IP, AnyDesk ID, RustDesk ID, TeamViewer status, and SSH host keys.
 
 ---
 
-## 2. Linux — Interactive Terminal Setup (Checkbox Menu)
-
-Run in Terminal on any Ubuntu / Linux Mint / Debian / Fedora / Arch machine:
-```bash
-chmod +x linux/csi-postclone-linux.sh
-sudo ./linux/csi-postclone-linux.sh
-```
-
-Or run directly from GitHub on any cloned Linux PC:
-```bash
-curl -fsSL https://raw.githubusercontent.com/cyberspaceinfocom/csi-remote-id-reset/main/linux/csi-postclone-linux.sh -o /tmp/csi-postclone.sh && sudo bash /tmp/csi-postclone.sh
-```
-
-### Interactive Modes in Linux Setup:
-1. **Post-Clone Fix (Interactive Checklist — toggle with Space, run with Enter):**
-   - Reset `/etc/machine-id` & D-Bus ID *(fixes duplicate DHCP IP addresses!)*
-   - Change Hostname (`/etc/hostname` & `/etc/hosts`)
-   - Reset **AnyDesk** ID *(preserves `user.conf`)*
-   - Reset **RustDesk** ID *(preserves `RustDesk2.toml` & `peers.toml`)*
-   - Reset **TeamViewer** cloned config
-   - Regenerate **SSH Server Host Keys** (`/etc/ssh/ssh_host_*`)
-   - Reset **Tailscale / ZeroTier** VPN identities
-   - Unlock **MAC-bound NetworkManager profiles**
-   - Refresh **DHCP / Network**
-2. **Master Golden Image Prep (Pre-Clone):**
-   - Cleans all remote IDs, VPN identities, SSH host keys, MAC locks, truncates `/etc/machine-id` (auto-regenerates fresh on next boot), cleans `apt` & `/tmp`, and offers **Power Off** for disk imaging.
-3. **System Identity Audit (Read-Only):**
-   - Shows Hostname, `machine-id`, IP addresses, AnyDesk ID, RustDesk ID, TeamViewer status, and SSH key count.
-
-Backups are saved automatically in `/var/backups/csi-postclone/<timestamp>/`.
-
----
-
-## Quick Unattended CLI Mode (Optional for Automation / RMM)
-- **Windows:** `.\Reset-Remote-IDs-Windows.bat -All -NewComputerName "OFFICE-PC-02"`
-- **Linux:** `sudo ./reset-remote-ids-linux.sh --all`
+## Automated CI/CD Release Builds (EXE + MSI + DEB + RPM)
+A complete GitHub Actions workflow is included at [`packaging/github-release-workflow.yml`](packaging/github-release-workflow.yml). Copy it to `.github/workflows/release.yml` via the GitHub web UI to automatically compile & attach **`.exe`**, **`.msi`**, **`.deb`**, and **`.rpm`** installers on every `v*` tag release!
